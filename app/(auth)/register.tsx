@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, ScrollView, KeyboardAvoidingView, Pressable, Alert } from 'react-native';
+import { View, Text, ScrollView, KeyboardAvoidingView, Pressable, Platform } from 'react-native';
 import { Link } from 'expo-router';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
@@ -31,7 +31,7 @@ export default function RegisterScreen() {
       await signUp(email.trim().toLowerCase(), password, fullName.trim());
       setDone(true);
     } catch (err: any) {
-      Alert.alert('Registration Failed', err.message ?? 'Please try again.');
+      setErrors({ general: err.message ?? 'Registration failed. Please try again.' });
     } finally {
       setLoading(false);
     }
@@ -61,7 +61,7 @@ export default function RegisterScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
         <View style={{ backgroundColor: C.navy, paddingTop: 64, paddingBottom: 32, paddingHorizontal: 24 }}>
           <Link href="/(auth)/login" asChild>
@@ -74,15 +74,26 @@ export default function RegisterScreen() {
         </View>
 
         <View style={{ flex: 1, backgroundColor: C.background, padding: 24, gap: 16 }}>
+          {errors.general ? (
+            <View style={{ backgroundColor: C.errorLight, borderRadius: 8, padding: 12, borderWidth: 1, borderColor: C.error + '40' }}>
+              <Text style={{ color: C.error, fontSize: 14 }}>{errors.general}</Text>
+            </View>
+          ) : null}
+
           <Input label="Full Name" value={fullName} onChangeText={setFullName}
-            placeholder="John Smith" autoCapitalize="words" error={errors.fullName} />
+            placeholder="John Smith" autoCapitalize="words" error={errors.fullName}
+            returnKeyType="next" />
           <Input label="Email" value={email} onChangeText={setEmail}
             placeholder="you@company.com" keyboardType="email-address"
-            autoCapitalize="none" autoCorrect={false} error={errors.email} />
+            autoCapitalize="none" autoCorrect={false} error={errors.email}
+            returnKeyType="next" />
           <Input label="Password" value={password} onChangeText={setPassword}
-            placeholder="At least 8 characters" secureTextEntry error={errors.password} />
+            placeholder="At least 8 characters" secureTextEntry error={errors.password}
+            returnKeyType="next" />
           <Input label="Confirm Password" value={confirm} onChangeText={setConfirm}
-            placeholder="Repeat password" secureTextEntry error={errors.confirm} />
+            placeholder="Repeat password" secureTextEntry error={errors.confirm}
+            returnKeyType="go" onSubmitEditing={handleRegister} />
+
           <View style={{ marginTop: 8 }}>
             <Button label="Submit Request" onPress={handleRegister} loading={loading} fullWidth size="lg" />
           </View>

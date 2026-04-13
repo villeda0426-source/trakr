@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, ScrollView, KeyboardAvoidingView, Pressable, Alert } from 'react-native';
+import { View, Text, ScrollView, KeyboardAvoidingView, Pressable, Platform } from 'react-native';
 import { Link } from 'expo-router';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
@@ -9,25 +9,27 @@ import { Button } from '@/components/ui/button';
 export default function ForgotPasswordScreen() {
   const C = useTheme();
   const { resetPassword } = useAuth();
-  const [email, setEmail]   = useState('');
+  const [email, setEmail]     = useState('');
   const [loading, setLoading] = useState(false);
-  const [sent, setSent]     = useState(false);
+  const [sent, setSent]       = useState(false);
+  const [error, setError]     = useState('');
 
   async function handleReset() {
-    if (!email.trim()) { Alert.alert('Enter your email address'); return; }
+    if (!email.trim()) { setError('Email address is required'); return; }
     setLoading(true);
+    setError('');
     try {
       await resetPassword(email.trim().toLowerCase());
       setSent(true);
     } catch (err: any) {
-      Alert.alert('Error', err.message ?? 'Could not send reset email.');
+      setError(err.message ?? 'Could not send reset email. Please try again.');
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
         <View style={{ backgroundColor: C.navy, paddingTop: 64, paddingBottom: 32, paddingHorizontal: 24 }}>
           <Link href="/(auth)/login" asChild>
@@ -52,8 +54,15 @@ export default function ForgotPasswordScreen() {
             </View>
           ) : (
             <>
+              {error ? (
+                <View style={{ backgroundColor: C.errorLight, borderRadius: 8, padding: 12, borderWidth: 1, borderColor: C.error + '40' }}>
+                  <Text style={{ color: C.error, fontSize: 14 }}>{error}</Text>
+                </View>
+              ) : null}
+
               <Input label="Email Address" value={email} onChangeText={setEmail}
-                placeholder="you@company.com" keyboardType="email-address" autoCapitalize="none" />
+                placeholder="you@company.com" keyboardType="email-address"
+                autoCapitalize="none" returnKeyType="go" onSubmitEditing={handleReset} />
               <Button label="Send Reset Link" onPress={handleReset} loading={loading} fullWidth size="lg" />
             </>
           )}

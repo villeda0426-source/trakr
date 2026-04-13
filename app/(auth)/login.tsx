@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, ScrollView, KeyboardAvoidingView, Pressable, Alert } from 'react-native';
+import { View, Text, ScrollView, KeyboardAvoidingView, Pressable, Platform } from 'react-native';
 import { Link } from 'expo-router';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
@@ -12,7 +12,7 @@ export default function LoginScreen() {
   const [email, setEmail]       = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading]   = useState(false);
-  const [errors, setErrors]     = useState<{ email?: string; password?: string }>({});
+  const [errors, setErrors]     = useState<{ email?: string; password?: string; general?: string }>({});
 
   async function handleLogin() {
     const newErrors: typeof errors = {};
@@ -25,14 +25,14 @@ export default function LoginScreen() {
     try {
       await signIn(email.trim().toLowerCase(), password);
     } catch (err: any) {
-      Alert.alert('Login Failed', err.message ?? 'Invalid email or password. Please try again.');
+      setErrors({ general: err.message ?? 'Invalid email or password. Please try again.' });
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
         {/* Header */}
         <View style={{ backgroundColor: C.navy, paddingTop: 80, paddingBottom: 48, paddingHorizontal: 32, alignItems: 'center', gap: 8 }}>
@@ -54,12 +54,20 @@ export default function LoginScreen() {
             <Text style={{ fontSize: 14, color: C.textMuted }}>Enter your credentials to continue</Text>
           </View>
 
+          {errors.general ? (
+            <View style={{ backgroundColor: C.errorLight, borderRadius: 8, padding: 12, borderWidth: 1, borderColor: C.error + '40' }}>
+              <Text style={{ color: C.error, fontSize: 14 }}>{errors.general}</Text>
+            </View>
+          ) : null}
+
           <Input label="Email" value={email} onChangeText={setEmail}
             placeholder="you@company.com" keyboardType="email-address"
-            autoCapitalize="none" autoCorrect={false} error={errors.email} />
+            autoCapitalize="none" autoCorrect={false} error={errors.email}
+            returnKeyType="next" />
 
           <Input label="Password" value={password} onChangeText={setPassword}
-            placeholder="Enter your password" secureTextEntry error={errors.password} />
+            placeholder="Enter your password" secureTextEntry error={errors.password}
+            returnKeyType="go" onSubmitEditing={handleLogin} />
 
           <Link href="/(auth)/forgot-password" asChild>
             <Pressable style={{ alignSelf: 'flex-end' }}>
