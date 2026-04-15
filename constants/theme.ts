@@ -1,53 +1,61 @@
 // ── Brand / semantic colors (same in both themes) ────────────────────────────
 const brand = {
-  navy:         '#0A1628',
-  navyLight:    '#1A2E4A',
-  orange:       '#E87722',   // Nacional Group brand orange
-  orangeLight:  '#FF8F3E',
-  orangeMuted:  '#F2A06A',
   success:      '#22C55E',
   warning:      '#F59E0B',
   error:        '#EF4444',
-  returnColor:  '#3B82F6',
   checkIn:      '#22C55E',
-  checkOut:     '#E87722',
   lowStock:     '#EF4444',
-  textInverse:  '#FFFFFF',
+  textInverse:  '#FFFFFF',  // used only for danger (red) buttons
 } as const;
 
 // ── Light theme ───────────────────────────────────────────────────────────────
 export const lightColors = {
   ...brand,
-  navyMuted:    '#2D4A6E',
-  background:   '#FFFFFF',   // pure white page bg
-  surface:      '#F5F5F5',   // light-gray cards / inputs
-  border:       '#E0E0E0',
-  successLight: '#DCFCE7',
-  warningLight: '#FEF3C7',
-  errorLight:   '#FEE2E2',
-  textPrimary:  '#111111',
-  textSecondary:'#555555',
-  textMuted:    '#9CA3AF',
+  navy:          '#000000',   // header/button bg — black
+  navyLight:     '#222222',
+  navyMuted:     '#444444',
+  orange:        '#000000',   // accent / active state — black
+  orangeLight:   '#333333',
+  orangeMuted:   '#777777',
+  returnColor:   '#000000',   // was blue — now black
+  checkOut:      '#000000',   // was orange — now black
+  background:    '#FFFFFF',
+  surface:       '#F5F5F5',
+  border:        '#E0E0E0',
+  successLight:  '#DCFCE7',
+  warningLight:  '#FEF3C7',
+  errorLight:    '#FEE2E2',
+  textPrimary:   '#000000',
+  textSecondary: '#555555',
+  textMuted:     '#9CA3AF',
 } as const;
 
 // ── Dark theme ────────────────────────────────────────────────────────────────
 export const darkColors = {
   ...brand,
-  navyMuted:    '#8892A4',
-  background:   '#0D0E13',
-  surface:      '#1C1F2E',
-  border:       '#2A2D3E',
-  successLight: '#052E16',
-  warningLight: '#422006',
-  errorLight:   '#450A0A',
-  textPrimary:  '#F0F2F8',
-  textSecondary:'#8892A4',
-  textMuted:    '#4E5668',
+  navy:          '#111111',   // header/button bg — near-black
+  navyLight:     '#1C1C1C',
+  navyMuted:     '#8892A4',
+  orange:        '#FFFFFF',   // accent / active state — white
+  orangeLight:   '#E0E0E0',
+  orangeMuted:   '#AAAAAA',
+  returnColor:   '#FFFFFF',   // was blue — now white
+  checkOut:      '#FFFFFF',   // was orange — now white
+  background:    '#111111',
+  surface:       '#1C1C1C',
+  border:        '#2C2C2C',
+  successLight:  '#052E16',
+  warningLight:  '#422006',
+  errorLight:    '#450A0A',
+  textPrimary:   '#FFFFFF',
+  textSecondary: '#AAAAAA',
+  textMuted:     '#666666',
 } as const;
 
 // ── Backward-compat alias ─────────────────────────────────────────────────────
 export const Colors = lightColors;
-export type ThemeColors = typeof lightColors;
+// Use a mapped type so each key is `string`, allowing dark/light values to differ
+export type ThemeColors = { [K in keyof typeof lightColors]: string };
 
 // ── Non-color constants ───────────────────────────────────────────────────────
 export const Spacing = {
@@ -79,18 +87,27 @@ export const Shadow = {
 
 export type ActionType = 'CHECK_IN' | 'CHECK_OUT' | 'RETURN' | 'ADJUST' | 'RESTOCK';
 
-// Action pill colors — static colored pills; contrast holds on both themes
+// Action pill colors — neutral palette, no orange or blue
 export const ActionColors: Record<ActionType, { bg: string; text: string; label: string }> = {
   CHECK_IN:  { bg: '#DCFCE7', text: '#16A34A', label: 'Check In'  },
-  CHECK_OUT: { bg: '#FEF3C7', text: '#B45309', label: 'Check Out' },
-  RETURN:    { bg: '#DBEAFE', text: '#2563EB', label: 'Return'    },
+  CHECK_OUT: { bg: '#F5F5F5', text: '#333333', label: 'Check Out' },
+  RETURN:    { bg: '#EBEBEB', text: '#333333', label: 'Return'    },
   ADJUST:    { bg: '#F3F4F6', text: '#4B5563', label: 'Adjust'    },
   RESTOCK:   { bg: '#DCFCE7', text: '#16A34A', label: 'Restock'   },
 };
 
+// Categories updated for General Contractor use
 export const CategoryList = [
-  'Tools', 'Ladders', 'Electrical', 'Plumbing', 'Cleaning Supplies',
-  'Safety Equipment', 'Fasteners', 'Lumber', 'Consumables', 'Other',
+  'Tools & Equipment',
+  'Ladders & Scaffolding',
+  'Lumber & Framing',
+  'Drywall',
+  'Rough Carpentry',
+  'Fasteners & Hardware',
+  'Safety Equipment',
+  'Cleaning Supplies',
+  'Consumables',
+  'Miscellaneous',
 ];
 export const UnitList = ['Each', 'Box', 'Bag', 'Gallon', 'Roll', 'Set', 'Pair', 'Other'];
 export const ConditionList = [

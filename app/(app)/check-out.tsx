@@ -39,7 +39,7 @@ export default function CheckOutScreen() {
   const [submitting, setSubmitting]         = useState(false);
 
   const actionLabel = isReturn ? 'Return Material' : 'Check Out Material';
-  const themeColor  = isReturn ? C.returnColor : C.orange;
+  const themeColor  = C.textPrimary;
 
   useEffect(() => {
     if (materialId && typeof materialId === 'string') {
@@ -154,11 +154,11 @@ export default function CheckOutScreen() {
             </View>
             <Pressable onPress={() => setPhase('scan')}
               style={({ pressed }) => ({
-                backgroundColor: C.navy, borderRadius: Radius.md, paddingHorizontal: 14,
+                backgroundColor: C.orange, borderRadius: Radius.md, paddingHorizontal: 14,
                 alignItems: 'center', justifyContent: 'center', gap: 2, opacity: pressed ? 0.85 : 1,
               })}>
               <Text style={{ fontSize: 18 }}>📷</Text>
-              <Text style={{ color: '#fff', fontSize: 10, fontWeight: '700' }}>SCAN</Text>
+              <Text style={{ color: C.background, fontSize: 10, fontWeight: '700' }}>SCAN</Text>
             </Pressable>
           </View>
           <Text style={{ fontSize: 12, color: C.textMuted, paddingLeft: 2 }}>
@@ -196,7 +196,7 @@ export default function CheckOutScreen() {
                 </View>
                 <View style={{ alignItems: 'flex-end', gap: 1 }}>
                   <Text style={{ fontSize: 20, fontWeight: '800', fontVariant: ['tabular-nums'],
-                    color: noStock ? C.error : isLowStock ? C.warning : C.navy }}>
+                    color: noStock ? C.error : isLowStock ? C.warning : C.textPrimary }}>
                     {item.available_quantity}
                   </Text>
                   <Text style={{ fontSize: 11, color: C.textMuted }}>{item.unit}</Text>
@@ -250,8 +250,8 @@ export default function CheckOutScreen() {
             <View style={{ flexDirection: 'row', gap: 20, paddingTop: 4, borderTopWidth: 1, borderTopColor: C.border, marginTop: 4 }}>
               {[
                 { label: 'Available',   value: selected.available_quantity,  color: isLowStock ? C.error : C.success },
-                { label: 'Checked Out', value: selected.checked_out_quantity, color: C.orange },
-                { label: 'Total',       value: selected.total_quantity,       color: C.navy },
+                { label: 'Checked Out', value: selected.checked_out_quantity, color: C.textPrimary },
+                { label: 'Total',       value: selected.total_quantity,       color: C.textPrimary },
               ].map((s) => (
                 <View key={s.label} style={{ alignItems: 'center' }}>
                   <Text style={{ fontSize: 22, fontWeight: '800', color: s.color, fontVariant: ['tabular-nums'] }}>{s.value}</Text>

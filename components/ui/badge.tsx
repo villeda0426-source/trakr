@@ -10,21 +10,21 @@ type BadgeVariant =
   | 'low_stock'
   | 'new' | 'good' | 'fair' | 'needs_repair';
 
-// Static colored-pill map — these accent colors hold contrast on both themes
+// Static colored-pill map — neutral black/white palette, status colors kept
 const staticBadgeMap: Record<string, { bg: string; text: string; label: string }> = {
   CHECK_IN:    { bg: '#DCFCE7', text: '#16A34A', label: 'Check In'    },
-  CHECK_OUT:   { bg: '#FEF3C7', text: '#B45309', label: 'Check Out'   },
-  RETURN:      { bg: '#DBEAFE', text: '#2563EB', label: 'Return'      },
+  CHECK_OUT:   { bg: '#F5F5F5', text: '#333333', label: 'Check Out'   },
+  RETURN:      { bg: '#EBEBEB', text: '#333333', label: 'Return'      },
   ADJUST:      { bg: '#F3F4F6', text: '#4B5563', label: 'Adjust'      },
   RESTOCK:     { bg: '#DCFCE7', text: '#16A34A', label: 'Restock'     },
-  durable:     { bg: '#EDE9FE', text: '#7C3AED', label: 'Durable'     },
-  consumable:  { bg: '#FEF3C7', text: '#B45309', label: 'Consumable'  },
+  durable:     { bg: '#F0F0F0', text: '#333333', label: 'Durable'     },
+  consumable:  { bg: '#E8E8E8', text: '#444444', label: 'Consumable'  },
   active:      { bg: '#DCFCE7', text: '#16A34A', label: 'Active'      },
   completed:   { bg: '#F3F4F6', text: '#4B5563', label: 'Completed'   },
-  on_hold:     { bg: '#FEF3C7', text: '#B45309', label: 'On Hold'     },
+  on_hold:     { bg: '#F5F5F5', text: '#555555', label: 'On Hold'     },
   new:         { bg: '#DCFCE7', text: '#16A34A', label: 'New'         },
-  good:        { bg: '#DBEAFE', text: '#2563EB', label: 'Good'        },
-  fair:        { bg: '#FEF3C7', text: '#B45309', label: 'Fair'        },
+  good:        { bg: '#F5F5F5', text: '#333333', label: 'Good'        },
+  fair:        { bg: '#F5F5F5', text: '#555555', label: 'Fair'        },
 };
 
 type BadgeProps = {

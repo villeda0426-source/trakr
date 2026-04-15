@@ -55,8 +55,8 @@ export default function SearchScreen() {
           >
             <Text style={{ fontSize: 18 }}>⚙️</Text>
             {activeFilterCount > 0 && (
-              <View style={{ position: 'absolute', top: 6, right: 6, width: 14, height: 14, borderRadius: 7, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontSize: 9, fontWeight: '700', color: C.orange }}>{activeFilterCount}</Text>
+              <View style={{ position: 'absolute', top: 6, right: 6, width: 14, height: 14, borderRadius: 7, backgroundColor: C.background, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 9, fontWeight: '700', color: C.navy }}>{activeFilterCount}</Text>
               </View>
             )}
           </Pressable>
@@ -98,9 +98,9 @@ export default function SearchScreen() {
               {['', ...CategoryList].map((cat) => (
                 <Pressable key={cat || 'all'} onPress={() => setFilters((f) => ({ ...f, category: cat }))}
                   style={{ paddingVertical: 6, paddingHorizontal: 14, borderRadius: Radius.full,
-                    backgroundColor: filters.category === cat ? C.orange : C.background,
-                    borderWidth: 1, borderColor: filters.category === cat ? C.orange : C.border }}>
-                  <Text style={{ fontSize: 12, fontWeight: '600', color: filters.category === cat ? '#fff' : C.textSecondary }}>
+                    backgroundColor: filters.category === cat ? C.textPrimary : C.background,
+                    borderWidth: 1, borderColor: filters.category === cat ? C.textPrimary : C.border }}>
+                  <Text style={{ fontSize: 12, fontWeight: '600', color: filters.category === cat ? C.background : C.textSecondary }}>
                     {cat || 'All Categories'}
                   </Text>
                 </Pressable>

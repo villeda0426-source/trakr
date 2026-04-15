@@ -38,7 +38,7 @@ function MenuItem({ icon, label, subtitle, onPress, badge, destructive }: MenuIt
     >
       <View style={{
         width: 38, height: 38, borderRadius: Radius.md,
-        backgroundColor: destructive ? C.errorLight : C.navy + '12',
+        backgroundColor: destructive ? C.errorLight : C.border,
         alignItems: 'center', justifyContent: 'center',
       }}>
         <Text style={{ fontSize: 20 }}>{icon}</Text>
@@ -84,7 +84,7 @@ export default function MoreScreen() {
       <View style={{ backgroundColor: C.navy, paddingTop: 56, paddingBottom: 24, paddingHorizontal: 20 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: C.orange, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ color: '#fff', fontWeight: '800', fontSize: 20 }}>
+            <Text style={{ color: C.background, fontWeight: '800', fontSize: 20 }}>
               {profile?.full_name?.[0]?.toUpperCase() ?? '?'}
             </Text>
           </View>
@@ -93,7 +93,7 @@ export default function MoreScreen() {
             <Text style={{ fontSize: 13, color: '#ffffff70' }}>{profile?.email}</Text>
             <View style={{ flexDirection: 'row', gap: 6, marginTop: 4 }}>
               <View style={{ backgroundColor: profile?.role === 'admin' ? C.orange : 'rgba(255,255,255,0.2)', borderRadius: 4, paddingHorizontal: 8, paddingVertical: 2 }}>
-                <Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>
+                <Text style={{ color: C.background, fontSize: 11, fontWeight: '700' }}>
                   {profile?.role === 'admin' ? 'ADMIN' : 'STANDARD USER'}
                 </Text>
               </View>
@@ -113,7 +113,7 @@ export default function MoreScreen() {
               paddingVertical: 14, paddingHorizontal: 16,
               backgroundColor: C.surface,
             }}>
-              <View style={{ width: 38, height: 38, borderRadius: Radius.md, backgroundColor: C.navy + '12', alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 38, height: 38, borderRadius: Radius.md, backgroundColor: C.border, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontSize: 20 }}>{isDark ? '🌙' : '☀️'}</Text>
               </View>
               <View style={{ flex: 1, marginLeft: 14 }}>
@@ -127,8 +127,8 @@ export default function MoreScreen() {
               <Switch
                 value={isDark}
                 onValueChange={handleThemeToggle}
-                trackColor={{ false: C.border, true: C.navy }}
-                thumbColor={isDark ? C.orange : '#f4f3f4'}
+                trackColor={{ false: C.border, true: C.orange }}
+                thumbColor='#FFFFFF'
                 ios_backgroundColor={C.border}
               />
             </View>

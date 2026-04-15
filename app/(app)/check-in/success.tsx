@@ -57,7 +57,7 @@ export default function CheckInSuccessScreen() {
         <View style={{ backgroundColor: C.surface, borderRadius: Radius.lg, padding: 20, alignItems: 'center', gap: 12 }}>
           <Text style={{ fontSize: 14, fontWeight: '600', color: C.textSecondary }}>QR Code</Text>
           <View style={{ backgroundColor: '#fff', padding: 8, borderRadius: 8 }}>
-            <QRCode value={qrValue} size={160} color="#0A1628" backgroundColor="#ffffff" />
+            <QRCode value={qrValue} size={160} color="#000000" backgroundColor="#ffffff" />
           </View>
           <Text style={{ fontSize: 12, color: C.textMuted }}>Attach this sticker to the material</Text>
         </View>
@@ -78,7 +78,7 @@ export default function CheckInSuccessScreen() {
         </View>
 
         <Pressable onPress={() => router.push(`/(app)/material/${materialId}`)} style={{ alignItems: 'center', paddingVertical: 8 }}>
-          <Text style={{ color: C.orange, fontWeight: '600', fontSize: 14 }}>View Material Details →</Text>
+          <Text style={{ color: C.textSecondary, fontWeight: '600', fontSize: 14 }}>View Material Details →</Text>
         </Pressable>
       </View>
     </ScrollView>

@@ -18,10 +18,11 @@ function AuthGate() {
     const inAuthGroup = segments[0] === '(auth)';
     const inAppGroup  = segments[0] === '(app)';
 
+    const seg = segments as string[];
     if (!user) {
-      if (!inAuthGroup || segments[1] === 'pending') router.replace('/(auth)/login');
+      if (!inAuthGroup || seg[1] === 'pending') router.replace('/(auth)/login');
     } else if (!profile?.is_active) {
-      if (segments[1] !== 'pending') router.replace('/(auth)/pending');
+      if (seg[1] !== 'pending') router.replace('/(auth)/pending');
     } else {
       if (!inAppGroup) router.replace('/(app)/(tabs)/' as any);
     }

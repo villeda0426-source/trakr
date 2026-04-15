@@ -41,7 +41,7 @@ export default function DashboardScreen() {
     <ScrollView
       contentContainerStyle={{ flexGrow: 1 }}
       contentInsetAdjustmentBehavior="automatic"
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.orange} />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.textPrimary} />}
       style={{ backgroundColor: C.background }}
     >
       {/* Header */}
@@ -54,7 +54,7 @@ export default function DashboardScreen() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <NotificationBell />
             <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: C.orange, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>
+              <Text style={{ color: C.background, fontWeight: '700', fontSize: 14 }}>
                 {profile?.full_name?.[0]?.toUpperCase() ?? '?'}
               </Text>
             </View>
@@ -67,13 +67,37 @@ export default function DashboardScreen() {
         )}
       </View>
 
+      {/* Inventory quick-access */}
+      <Pressable
+        onPress={() => router.push('/(app)/(tabs)/search' as any)}
+        style={({ pressed }) => ({
+          marginHorizontal: 16, marginTop: 16,
+          backgroundColor: C.surface,
+          borderRadius: 12,
+          padding: 14,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          opacity: pressed ? 0.85 : 1,
+          borderWidth: 1,
+          borderColor: C.border,
+        })}
+      >
+        <Text style={{ fontSize: 22 }}>📋</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: 15, fontWeight: '700', color: C.textPrimary }}>Inventory</Text>
+          <Text style={{ fontSize: 12, color: C.textMuted }}>{activeMaterials.length} items tracked</Text>
+        </View>
+        <Text style={{ color: C.textMuted, fontSize: 20 }}>›</Text>
+      </Pressable>
+
       <View style={{ padding: 16, gap: 16 }}>
         <LowStockBanner count={lowStockCount} />
 
         {/* Summary cards */}
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <SummaryCard label="Total Materials" value={activeMaterials.length} icon="📦" color={C.navy} />
-          <SummaryCard label="Checked Out"    value={totalCheckedOut}         icon="🔄" color={C.orange} />
+          <SummaryCard label="Checked Out"    value={totalCheckedOut}         icon="🔄" color={C.textPrimary} />
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <SummaryCard label="Low Stock Alerts" value={lowStockCount} icon="⚠️" color={C.error}
@@ -90,7 +114,7 @@ export default function DashboardScreen() {
           <View style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
             {[
               { label: 'Check In',  sublabel: 'Add to inventory',  icon: '➕',  color: C.success,      route: '/(app)/(tabs)/check-in' },
-              { label: 'Check Out', sublabel: 'Send to job site',  icon: '📤',  color: C.orange,       route: '/(app)/check-out' },
+              { label: 'Check Out', sublabel: 'Send to job site',  icon: '📤',  color: C.navy,         route: '/(app)/check-out' },
             ].map((a) => (
               <Pressable
                 key={a.label}
@@ -109,8 +133,8 @@ export default function DashboardScreen() {
           {/* Secondary row */}
           <View style={{ flexDirection: 'row', gap: 10 }}>
             {[
-              { label: 'Return',  sublabel: 'Back from site',  icon: '↩️', color: C.returnColor, route: '/(app)/check-out?action=RETURN' },
-              { label: 'Search',  sublabel: 'Find material',   icon: '🔍', color: C.navy,        route: '/(app)/(tabs)/search' },
+              { label: 'Return',  sublabel: 'Back from site',  icon: '↩️', color: C.textPrimary, route: '/(app)/check-out?action=RETURN' },
+              { label: 'Search',  sublabel: 'Find material',   icon: '🔍', color: C.textPrimary, route: '/(app)/(tabs)/search' },
             ].map((a) => (
               <Pressable
                 key={a.label}
@@ -118,7 +142,7 @@ export default function DashboardScreen() {
                 style={({ pressed }) => ({
                   flex: 1, backgroundColor: C.surface, borderRadius: 14,
                   padding: 14, alignItems: 'center', gap: 4, opacity: pressed ? 0.85 : 1,
-                  borderWidth: 2, borderColor: a.color + '40',
+                  borderWidth: 1.5, borderColor: C.border,
                 })}
               >
                 <Text style={{ fontSize: 24 }}>{a.icon}</Text>
@@ -134,7 +158,7 @@ export default function DashboardScreen() {
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
             <Text style={{ fontSize: 15, fontWeight: '700', color: C.textPrimary }}>Recent Activity</Text>
             <Pressable onPress={() => router.push('/(app)/inventory-log')}>
-              <Text style={{ fontSize: 13, color: C.orange, fontWeight: '600' }}>View All</Text>
+              <Text style={{ fontSize: 13, color: C.textSecondary, fontWeight: '600' }}>View All</Text>
             </Pressable>
           </View>
           <View style={{ backgroundColor: C.surface, borderRadius: 12, paddingHorizontal: 12 }}>

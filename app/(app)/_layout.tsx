@@ -7,7 +7,7 @@ export default function AppLayout() {
     headerShown: true,
     headerBackTitle: 'Back',
     headerStyle: { backgroundColor: C.surface } as any,
-    headerTintColor: C.navy,
+    headerTintColor: C.textPrimary,
     headerShadowVisible: false,
   };
 

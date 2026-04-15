@@ -97,7 +97,7 @@ export default function ScanScreen() {
       <View style={{ backgroundColor: C.navy, paddingTop: 56, paddingBottom: 20, paddingHorizontal: 20 }}>
         <Text style={{ fontSize: 22, fontWeight: '800', color: '#fff' }}>Material Found</Text>
         <Pressable onPress={() => { setMaterial(null); setScanning(true); }} style={{ marginTop: 8 }}>
-          <Text style={{ color: C.orange, fontWeight: '600', fontSize: 13 }}>← Scan Different QR</Text>
+          <Text style={{ color: '#ffffff90', fontWeight: '600', fontSize: 13 }}>← Scan Different QR</Text>
         </Pressable>
       </View>
 
@@ -114,8 +114,8 @@ export default function ScanScreen() {
             </View>
             <View style={{ flexDirection: 'row', gap: 20, marginTop: 4 }}>
               {[
-                { label: 'Available',   value: material.available_quantity,   color: isLowStock ? C.error : C.navy },
-                { label: 'Checked Out', value: material.checked_out_quantity,  color: C.orange },
+                { label: 'Available',   value: material.available_quantity,   color: isLowStock ? C.error : C.textPrimary },
+                { label: 'Checked Out', value: material.checked_out_quantity,  color: C.textPrimary },
                 { label: 'Total',       value: material.total_quantity,        color: C.textSecondary },
               ].map((s) => (
                 <View key={s.label}>
@@ -164,7 +164,7 @@ export default function ScanScreen() {
         </Card>
 
         <Pressable onPress={() => router.push(`/(app)/material/${material.id}`)} style={{ alignItems: 'center', paddingVertical: 12 }}>
-          <Text style={{ color: C.orange, fontWeight: '600', fontSize: 14 }}>View Full Material Details →</Text>
+          <Text style={{ color: C.textSecondary, fontWeight: '600', fontSize: 14 }}>View Full Material Details →</Text>
         </Pressable>
       </View>
     </ScrollView>

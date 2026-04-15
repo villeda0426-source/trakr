@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { View, Text, ScrollView, KeyboardAvoidingView, Pressable, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, Controller, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CategoryList, UnitList, ConditionList } from '@/constants/theme';
+import { CategoryList, UnitList, ConditionList, Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useMaterials } from '@/hooks/use-materials';
 import { useTransactions } from '@/hooks/use-transactions';
@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { Toggle } from '@/components/ui/toggle';
+import { Card } from '@/components/ui/card';
 import { QRScanner } from '@/components/qr-scanner';
 import type { Material } from '@/lib/supabase';
 
@@ -33,28 +34,91 @@ const schema = z.object({
 
 type FormData = z.infer<typeof schema>;
 
+type Mode = 'manual' | 'camera' | 'restock';
+
 export default function CheckInScreen() {
   const C = useTheme();
   const router = useRouter();
-  const { createMaterial } = useMaterials();
+  const { materials, createMaterial, getMaterial, updateQuantity } = useMaterials();
   const { logTransaction }  = useTransactions();
   const { activeProjects }  = useProjects();
   const user = useAuthStore((s) => s.user);
 
-  const [mode, setMode]           = useState<'manual' | 'camera'>('manual');
-  const [submitting, setSubmitting] = useState(false);
+  const [mode, setMode]                   = useState<Mode>('manual');
+  const [submitting, setSubmitting]       = useState(false);
+  const [existingMaterial, setExistingMaterial] = useState<Material | null>(null);
+  const [restockQty, setRestockQty]       = useState('1');
+  const [restockNotes, setRestockNotes]   = useState('');
+  const [dismissedFuzzy, setDismissedFuzzy] = useState(false);
 
   const { control, handleSubmit, formState: { errors }, setValue, reset } = useForm<FormData>({
     resolver: zodResolver(schema) as any,
     defaultValues: { material_type: 'DURABLE', quantity: 1, low_stock_threshold: 5, condition: 'new' },
   });
 
-  function handleQRScan(data: string) {
+  const nameValue = useWatch({ control, name: 'name' }) ?? '';
+
+  const activeMaterials = useMemo(() => materials.filter((m) => !m.is_deleted), [materials]);
+
+  // Fuzzy matches for "Did you mean?" panel
+  const fuzzyMatches = useMemo(() => {
+    if (nameValue.length < 3 || dismissedFuzzy) return [];
+    const q = nameValue.toLowerCase();
+    return activeMaterials.filter((m) => m.name.toLowerCase().includes(q)).slice(0, 3);
+  }, [nameValue, activeMaterials, dismissedFuzzy]);
+
+  async function handleQRScan(data: string) {
     try {
       const parsed = JSON.parse(data);
+      if (parsed.id) {
+        // Existing material QR — find it and go to restock flow
+        const mat = await getMaterial(parsed.id);
+        if (mat) {
+          setExistingMaterial(mat);
+          setRestockQty('1');
+          setRestockNotes('');
+          setMode('restock');
+          return;
+        }
+        Alert.alert('Not Found', 'This QR code was not found in inventory. You can create a new item below.');
+      }
+      // No id field — pre-fill name from QR data
       if (parsed.name) setValue('name', parsed.name);
     } catch {}
     setMode('manual');
+  }
+
+  async function handleRestock() {
+    if (!existingMaterial || !user) return;
+    const qty = parseFloat(restockQty);
+    if (isNaN(qty) || qty <= 0) {
+      Alert.alert('Invalid Quantity', 'Please enter a quantity greater than 0.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const before = existingMaterial.available_quantity;
+      const after  = before + qty;
+      await updateQuantity(existingMaterial.id, 'RESTOCK', qty);
+      await logTransaction({
+        material_id: existingMaterial.id,
+        project_id: null,
+        action: 'CHECK_IN',
+        quantity: qty,
+        notes: restockNotes || null,
+        before_quantity: before,
+        after_quantity: after,
+      });
+      Alert.alert(
+        'Quantity Added ✅',
+        `Added ${qty} ${existingMaterial.unit} to "${existingMaterial.name}". New available: ${after}.`,
+        [{ text: 'Done', onPress: () => { setMode('manual'); setExistingMaterial(null); } }]
+      );
+    } catch (err: any) {
+      Alert.alert('Error', err.message ?? 'Failed to add quantity. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   async function onSubmit(data: FormData) {
@@ -76,6 +140,7 @@ export default function CheckInScreen() {
         notes: data.notes ?? null, before_quantity: 0, after_quantity: data.quantity,
       });
       reset();
+      setDismissedFuzzy(false);
       router.push(`/(app)/check-in/success?materialId=${material.id}&qrId=${qrCodeId}&name=${encodeURIComponent(data.name)}`);
     } catch (err: any) {
       Alert.alert('Error', err.message ?? 'Failed to add material. Please try again.');
@@ -84,14 +149,84 @@ export default function CheckInScreen() {
     }
   }
 
+  // ── Camera / QR scan mode ──────────────────────────────────────────────────
   if (mode === 'camera') {
     return (
       <View style={{ flex: 1 }}>
-        <QRScanner onScan={handleQRScan} onClose={() => setMode('manual')} label="Scan existing QR code to pre-fill material info" />
+        <QRScanner
+          onScan={handleQRScan}
+          onClose={() => setMode('manual')}
+          label="Scan existing QR — finds the item and adds quantity"
+        />
       </View>
     );
   }
 
+  // ── Restock existing material ──────────────────────────────────────────────
+  if (mode === 'restock' && existingMaterial) {
+    return (
+      <ScrollView style={{ flex: 1, backgroundColor: C.background }} contentContainerStyle={{ flexGrow: 1 }}>
+        <View style={{ backgroundColor: C.navy, paddingTop: 56, paddingBottom: 20, paddingHorizontal: 20 }}>
+          <Pressable onPress={() => { setMode('manual'); setExistingMaterial(null); }} style={{ marginBottom: 12 }}>
+            <Text style={{ color: '#ffffff90', fontWeight: '600', fontSize: 13 }}>← Back</Text>
+          </Pressable>
+          <Text style={{ fontSize: 22, fontWeight: '800', color: '#fff' }}>Add to Existing Item</Text>
+          <Text style={{ fontSize: 13, color: '#ffffff70', marginTop: 4 }}>Increase quantity of an existing material</Text>
+        </View>
+
+        <View style={{ padding: 20, gap: 16 }}>
+          <Card>
+            <View style={{ gap: 6 }}>
+              <Text style={{ fontSize: 17, fontWeight: '700', color: C.textPrimary }}>{existingMaterial.name}</Text>
+              <Text style={{ fontSize: 13, color: C.textMuted }}>{existingMaterial.category}</Text>
+              <View style={{ flexDirection: 'row', gap: 20, marginTop: 8 }}>
+                {[
+                  { label: 'Available',   value: existingMaterial.available_quantity  },
+                  { label: 'Checked Out', value: existingMaterial.checked_out_quantity },
+                  { label: 'Total',       value: existingMaterial.total_quantity       },
+                ].map((s) => (
+                  <View key={s.label}>
+                    <Text style={{ fontSize: 20, fontWeight: '800', color: C.textPrimary }}>{s.value}</Text>
+                    <Text style={{ fontSize: 11, color: C.textMuted }}>{s.label}</Text>
+                    <Text style={{ fontSize: 11, color: C.textMuted }}>{existingMaterial.unit}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          </Card>
+
+          <Input
+            label="Quantity to Add *"
+            value={restockQty}
+            onChangeText={setRestockQty}
+            keyboardType="numeric"
+            placeholder="1"
+          />
+          <Input
+            label="Notes (optional)"
+            value={restockNotes}
+            onChangeText={setRestockNotes}
+            placeholder="Any relevant notes..."
+            multiline
+            numberOfLines={3}
+            style={{ minHeight: 80, textAlignVertical: 'top' }}
+          />
+
+          <View style={{ marginTop: 8, paddingBottom: 32 }}>
+            <Button
+              label="Add Quantity"
+              onPress={handleRestock}
+              loading={submitting}
+              fullWidth
+              size="lg"
+            />
+          </View>
+        </View>
+      </ScrollView>
+    );
+  }
+
+  // ── Manual entry (new material) ────────────────────────────────────────────
   const projectOptions = [
     { label: 'None', value: '' },
     ...activeProjects.map((p) => ({ label: p.project_name, value: p.id })),
@@ -110,7 +245,7 @@ export default function CheckInScreen() {
               <Pressable key={m} onPress={() => setMode(m)}
                 style={{ paddingVertical: 8, paddingHorizontal: 16, borderRadius: 8,
                   backgroundColor: mode === m ? C.orange : 'rgba(255,255,255,0.15)' }}>
-                <Text style={{ color: '#fff', fontWeight: '600', fontSize: 13 }}>
+                <Text style={{ color: mode === m ? C.background : '#fff', fontWeight: '600', fontSize: 13 }}>
                   {m === 'manual' ? '✏️ Manual Entry' : '📷 Scan QR'}
                 </Text>
               </Pressable>
@@ -119,10 +254,63 @@ export default function CheckInScreen() {
         </View>
 
         <View style={{ padding: 20, gap: 16 }}>
-          <Controller control={control} name="name" render={({ field: { onChange, value } }) => (
-            <Input label="1. Material Name *" value={value} onChangeText={onChange}
-              placeholder="e.g. Extension Ladder 24ft" error={errors.name?.message} />
-          )} />
+          {/* Name field + fuzzy match panel */}
+          <View style={{ gap: 0 }}>
+            <Controller control={control} name="name" render={({ field: { onChange, value } }) => (
+              <Input
+                label="1. Material Name *"
+                value={value}
+                onChangeText={(t) => { onChange(t); setDismissedFuzzy(false); }}
+                placeholder="e.g. Extension Ladder 24ft"
+                error={errors.name?.message}
+              />
+            )} />
+
+            {/* "Did you mean?" fuzzy matches */}
+            {fuzzyMatches.length > 0 && (
+              <View style={{
+                backgroundColor: C.surface, borderRadius: Radius.md,
+                borderWidth: 1, borderColor: C.border, marginTop: 8, overflow: 'hidden',
+              }}>
+                <View style={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: 4 }}>
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: C.textMuted }}>
+                    EXISTING ITEMS — DID YOU MEAN?
+                  </Text>
+                </View>
+                {fuzzyMatches.map((m) => (
+                  <Pressable
+                    key={m.id}
+                    onPress={() => { setExistingMaterial(m); setRestockQty('1'); setRestockNotes(''); setMode('restock'); }}
+                    style={({ pressed }) => ({
+                      flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12,
+                      paddingVertical: 10, gap: 10,
+                      backgroundColor: pressed ? C.border : 'transparent',
+                      borderTopWidth: 1, borderTopColor: C.border,
+                    })}
+                  >
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={{ fontSize: 14, fontWeight: '600', color: C.textPrimary }}>{m.name}</Text>
+                      <Text style={{ fontSize: 12, color: C.textMuted }}>{m.category} · {m.available_quantity} {m.unit} available</Text>
+                    </View>
+                    <Text style={{ fontSize: 12, fontWeight: '700', color: C.textPrimary }}>Add to this →</Text>
+                  </Pressable>
+                ))}
+                <Pressable
+                  onPress={() => setDismissedFuzzy(true)}
+                  style={({ pressed }) => ({
+                    paddingHorizontal: 12, paddingVertical: 10,
+                    borderTopWidth: 1, borderTopColor: C.border,
+                    backgroundColor: pressed ? C.border : 'transparent',
+                  })}
+                >
+                  <Text style={{ fontSize: 13, color: C.textMuted, fontWeight: '600' }}>
+                    None of these — create new item
+                  </Text>
+                </Pressable>
+              </View>
+            )}
+          </View>
+
           <Controller control={control} name="category" render={({ field: { onChange, value } }) => (
             <Select label="2. Category *" value={value} options={CategoryList} onSelect={onChange}
               placeholder="Select category..." error={errors.category?.message} />

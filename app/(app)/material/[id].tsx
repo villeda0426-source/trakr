@@ -55,9 +55,13 @@ export default function MaterialDetailScreen() {
   );
 
   const isLowStock = material.available_quantity <= material.low_stock_threshold;
+
+  // Active checkouts — most recent CHECK_OUT transactions
+  const activeCheckouts = transactions.filter((t) => t.action === 'CHECK_OUT').slice(0, 5);
+
   const chartData = [
     { name: 'Available',   population: Math.max(0, material.available_quantity),  color: C.success,      legendFontColor: C.textSecondary, legendFontSize: 13 },
-    { name: 'Checked Out', population: Math.max(0, material.checked_out_quantity), color: C.orange,       legendFontColor: C.textSecondary, legendFontSize: 13 },
+    { name: 'Checked Out', population: Math.max(0, material.checked_out_quantity), color: C.textPrimary,  legendFontColor: C.textSecondary, legendFontSize: 13 },
   ].filter((d) => d.population > 0);
 
   return (
@@ -84,8 +88,8 @@ export default function MaterialDetailScreen() {
           <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
             {[
               { label: 'Available',   value: material.available_quantity,  color: isLowStock ? C.error : C.success },
-              { label: 'Checked Out', value: material.checked_out_quantity, color: C.orange },
-              { label: 'Total',       value: material.total_quantity,       color: C.navy },
+              { label: 'Checked Out', value: material.checked_out_quantity, color: C.textPrimary },
+              { label: 'Total',       value: material.total_quantity,       color: C.textPrimary },
             ].map((s) => (
               <View key={s.label} style={{ alignItems: 'center', gap: 4 }}>
                 <Text style={{ fontSize: 28, fontWeight: '800', color: s.color, fontVariant: ['tabular-nums'] }}>{s.value}</Text>
@@ -103,13 +107,56 @@ export default function MaterialDetailScreen() {
           )}
         </Card>
 
+        {/* Active checkouts — which units are out, to which site */}
+        {activeCheckouts.length > 0 && (
+          <View>
+            <Text style={{ fontSize: 15, fontWeight: '700', color: C.textPrimary, marginBottom: 8 }}>
+              Recent Check-Outs ({material.checked_out_quantity} {material.unit} currently out)
+            </Text>
+            <Card padding={12}>
+              {activeCheckouts.map((tx, idx) => {
+                const checkedOutBy = tx.notes
+                  ? tx.notes.match(/Checked out by:\s*([^.]+)/)?.[1]?.trim()
+                  : null;
+                return (
+                  <View key={tx.id} style={{
+                    paddingVertical: 10,
+                    borderTopWidth: idx > 0 ? 1 : 0,
+                    borderTopColor: C.border,
+                    gap: 4,
+                  }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <Text style={{ fontSize: 14, fontWeight: '600', color: C.textPrimary }}>
+                        {tx.quantity} {material.unit} checked out
+                      </Text>
+                      <Text style={{ fontSize: 12, color: C.textMuted }}>
+                        {format(new Date(tx.timestamp), 'MMM d, yyyy')}
+                      </Text>
+                    </View>
+                    {tx.project?.project_name && (
+                      <Text style={{ fontSize: 13, color: C.textSecondary }}>
+                        🏗️ {tx.project.project_name}
+                      </Text>
+                    )}
+                    {checkedOutBy && (
+                      <Text style={{ fontSize: 12, color: C.textMuted }}>
+                        👤 {checkedOutBy}
+                      </Text>
+                    )}
+                  </View>
+                );
+              })}
+            </Card>
+          </View>
+        )}
+
         {/* Pie chart */}
         {chartData.length > 0 && (
           <Card>
             <Text style={{ fontSize: 14, fontWeight: '600', color: C.textSecondary, marginBottom: 8 }}>Availability</Text>
             <PieChart
               data={chartData} width={width - 64} height={160}
-              chartConfig={{ color: () => C.navy, backgroundColor: C.surface, backgroundGradientFrom: C.surface, backgroundGradientTo: C.surface }}
+              chartConfig={{ color: () => C.textPrimary, backgroundColor: C.surface, backgroundGradientFrom: C.surface, backgroundGradientTo: C.surface }}
               accessor="population" backgroundColor="transparent" paddingLeft="8" hasLegend absolute />
           </Card>
         )}
@@ -143,7 +190,7 @@ export default function MaterialDetailScreen() {
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Pressable onPress={() => router.push(`/(app)/check-out?materialId=${material.id}` as any)}
             style={({ pressed }) => ({
-              flex: 1, backgroundColor: C.orange, borderRadius: Radius.md,
+              flex: 1, backgroundColor: C.navy, borderRadius: Radius.md,
               padding: 14, alignItems: 'center', gap: 4, opacity: pressed ? 0.85 : 1,
             })}>
             <Text style={{ fontSize: 20 }}>📤</Text>
@@ -151,8 +198,9 @@ export default function MaterialDetailScreen() {
           </Pressable>
           <Pressable onPress={() => router.push(`/(app)/check-out?materialId=${material.id}&action=RETURN` as any)}
             style={({ pressed }) => ({
-              flex: 1, backgroundColor: C.returnColor, borderRadius: Radius.md,
+              flex: 1, backgroundColor: C.navy, borderRadius: Radius.md,
               padding: 14, alignItems: 'center', gap: 4, opacity: pressed ? 0.85 : 1,
+              borderWidth: 1.5, borderColor: C.border,
             })}>
             <Text style={{ fontSize: 20 }}>↩️</Text>
             <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>Return</Text>

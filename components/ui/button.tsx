@@ -35,11 +35,11 @@ export function Button({
   const C = useTheme();
 
   const variantStyles: Record<Variant, { bg: string; text: string; border?: string }> = {
-    primary:   { bg: C.orange,       text: C.textInverse },
-    secondary: { bg: 'transparent',  text: C.navy,       border: C.navy },
+    primary:   { bg: C.orange,       text: C.background },
+    secondary: { bg: 'transparent',  text: C.textPrimary, border: C.textPrimary },
     ghost:     { bg: 'transparent',  text: C.orange },
     danger:    { bg: C.error,        text: C.textInverse },
-    return:    { bg: C.returnColor,  text: C.textInverse },
+    return:    { bg: C.orange,       text: C.background },
   };
 
   const vs = variantStyles[variant];

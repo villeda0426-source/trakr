@@ -41,7 +41,7 @@ export function MaterialCard({ material, onPress }: MaterialCardProps) {
           width: 44,
           height: 44,
           borderRadius: Radius.md,
-          backgroundColor: C.navy + '12',
+          backgroundColor: C.border,
           alignItems: 'center',
           justifyContent: 'center',
         }}
@@ -65,7 +65,7 @@ export function MaterialCard({ material, onPress }: MaterialCardProps) {
       </View>
 
       <View style={{ alignItems: 'flex-end', gap: 2 }}>
-        <Text style={{ fontSize: 18, fontWeight: '700', color: isLowStock ? C.error : C.navy, fontVariant: ['tabular-nums'] }}>
+        <Text style={{ fontSize: 18, fontWeight: '700', color: isLowStock ? C.error : C.textPrimary, fontVariant: ['tabular-nums'] }}>
           {material.available_quantity}
         </Text>
         <Text style={{ fontSize: 11, color: C.textMuted }}>{material.unit}</Text>
@@ -77,10 +77,20 @@ export function MaterialCard({ material, onPress }: MaterialCardProps) {
 
 function getCategoryIcon(category: string): string {
   const map: Record<string, string> = {
+    'Tools & Equipment':    '🔧',
+    'Ladders & Scaffolding':'🪜',
+    'Lumber & Framing':     '🪵',
+    'Drywall':              '🧱',
+    'Rough Carpentry':      '🔨',
+    'Fasteners & Hardware': '🔩',
+    'Safety Equipment':     '🦺',
+    'Cleaning Supplies':    '🧹',
+    'Consumables':          '📦',
+    'Miscellaneous':        '📦',
+    // Legacy categories (in case existing data uses old names)
     'Tools': '🔧', 'Ladders': '🪜', 'Electrical': '⚡',
-    'Plumbing': '🔩', 'Cleaning Supplies': '🧹',
-    'Safety Equipment': '🦺', 'Fasteners': '🔩',
-    'Lumber': '🪵', 'Consumables': '📦', 'Other': '📦',
+    'Plumbing': '🔩', 'Fasteners': '🔩',
+    'Lumber': '🪵', 'Other': '📦',
   };
   return map[category] ?? '📦';
 }

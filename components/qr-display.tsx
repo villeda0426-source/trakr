@@ -32,7 +32,7 @@ export function QRDisplay({ material, size = 160 }: QRDisplayProps) {
     <View style={{ alignItems: 'center', gap: 12 }}>
       {/* QR always dark-on-white for scan reliability */}
       <View style={{ backgroundColor: '#fff', padding: 16, borderRadius: Radius.lg, boxShadow: Shadow.md }}>
-        <QRCode value={qrValue} size={size} color="#0A1628" backgroundColor="#ffffff" />
+        <QRCode value={qrValue} size={size} color="#000000" backgroundColor="#ffffff" />
       </View>
       <Text style={{ fontSize: 13, color: C.textMuted, fontFamily: 'monospace' }}>
         {material.qr_code_id}

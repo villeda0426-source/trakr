@@ -35,9 +35,9 @@ export default function PrintQRScreen() {
     try {
       const stickerHtml = `
         <div style="width:${pxSize};height:${pxSize};display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;font-family:system-ui,sans-serif;border:1px solid #e2e5ea;border-radius:6px;box-sizing:border-box;background:#fff;">
-          <div style="font-size:7px;font-weight:700;color:#E87722;letter-spacing:0.5px;margin-bottom:2px;">NACIONAL GROUP</div>
+          <div style="font-size:7px;font-weight:700;color:#000000;letter-spacing:0.5px;margin-bottom:2px;">NACIONAL GROUP</div>
           <svg id="qr-${material.id}" width="${size === '2x2' ? '100' : '140'}" height="${size === '2x2' ? '100' : '140'}"></svg>
-          <div style="font-size:8px;font-weight:700;color:#0A1628;text-align:center;margin-top:3px;line-height:1.2;">${material.name}</div>
+          <div style="font-size:8px;font-weight:700;color:#000000;text-align:center;margin-top:3px;line-height:1.2;">${material.name}</div>
           <div style="font-size:6px;color:#6B7280;font-family:monospace;margin-top:2px;">${material.qr_code_id}</div>
           <div style="font-size:6px;color:#9CA3AF;margin-top:1px;">${format(new Date(material.date_added), 'MMM d, yyyy')}</div>
         </div>`;
@@ -45,7 +45,7 @@ export default function PrintQRScreen() {
       const html = `<!DOCTYPE html><html><head><style>@page{margin:0.25in;}body{margin:0;display:flex;flex-wrap:wrap;gap:8px;}</style>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head>
         <body>${allStickers}
-        <script>document.querySelectorAll('[id^="qr-"]').forEach(el=>{new QRCode(el,{text:'${qrValue.replace(/'/g,"\\'")}',width:el.getAttribute('width'),height:el.getAttribute('height'),colorDark:'#0A1628',colorLight:'#ffffff'});});</script>
+        <script>document.querySelectorAll('[id^="qr-"]').forEach(el=>{new QRCode(el,{text:'${qrValue.replace(/'/g,"\\'")}',width:el.getAttribute('width'),height:el.getAttribute('height'),colorDark:'#000000',colorLight:'#ffffff'});});</script>
         </body></html>`;
       if (Platform.OS === 'web') {
         const win = window.open('', '_blank');
@@ -69,9 +69,9 @@ export default function PrintQRScreen() {
           <Text style={{ fontSize: 14, fontWeight: '600', color: C.textSecondary, marginBottom: 4 }}>Preview</Text>
           <View style={{ backgroundColor: '#fff', borderRadius: Radius.lg, padding: 16, alignItems: 'center', gap: 6,
             borderWidth: 1, borderColor: C.border, width: qrSize + 60 }}>
-            <Text style={{ fontSize: 8, fontWeight: '700', color: '#E87722', letterSpacing: 0.5 }}>NACIONAL GROUP</Text>
-            <QRCode value={qrValue} size={qrSize} color="#0A1628" backgroundColor="#ffffff" />
-            <Text style={{ fontSize: 11, fontWeight: '700', color: '#0A1628', textAlign: 'center' }} numberOfLines={2}>
+            <Text style={{ fontSize: 8, fontWeight: '700', color: '#000000', letterSpacing: 0.5 }}>NACIONAL GROUP</Text>
+            <QRCode value={qrValue} size={qrSize} color="#000000" backgroundColor="#ffffff" />
+            <Text style={{ fontSize: 11, fontWeight: '700', color: '#000000', textAlign: 'center' }} numberOfLines={2}>
               {material.name}
             </Text>
             <Text style={{ fontSize: 9, color: '#9CA3AF', fontFamily: 'monospace' }}>{material.qr_code_id}</Text>
@@ -105,7 +105,7 @@ export default function PrintQRScreen() {
               <Pressable key={n} onPress={() => setCopies(n)}
                 style={{ flex: 1, paddingVertical: 12, borderRadius: Radius.md, alignItems: 'center',
                   backgroundColor: copies === n ? C.orange : C.surface }}>
-                <Text style={{ fontSize: 16, fontWeight: '700', color: copies === n ? '#fff' : C.textPrimary }}>{n}</Text>
+                <Text style={{ fontSize: 16, fontWeight: '700', color: copies === n ? C.background : C.textPrimary }}>{n}</Text>
               </Pressable>
             ))}
           </View>
