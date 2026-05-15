@@ -97,10 +97,13 @@ export type Material = {
 export type Project = {
   id: string;
   project_name: string;
+  job_number: string | null;       // user-typed, matches Procore/existing system
   address: string | null;
   status: 'active' | 'completed' | 'on_hold';
   start_date: string | null;
   end_date: string | null;
+  foreman_name: string | null;     // foreman / supervisor
+  notes: string | null;
   created_by: string | null;
   created_at: string;
   updated_at: string;

@@ -89,11 +89,27 @@ export function useTransactions() {
     }
   }
 
+  // Returns the most recent CHECK_OUT transaction for a material, with project info
+  async function getLastCheckout(materialId: string) {
+    const { data } = await supabase
+      .from('inventory_transactions')
+      .select('*, project:projects(id, project_name, job_number)')
+      .eq('material_id', materialId)
+      .eq('action', 'CHECK_OUT')
+      .order('timestamp', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    return data as (TransactionWithDetails & {
+      project: { id: string; project_name: string; job_number: string | null } | null;
+    }) | null;
+  }
+
   return {
     loading,
     getRecentTransactions,
     getMaterialTransactions,
     getAllTransactions,
+    getLastCheckout,
     logTransaction,
   };
 }

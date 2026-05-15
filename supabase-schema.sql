@@ -226,3 +226,15 @@ create policy "Users manage own subscriptions"
 -- Dashboard → Database → Replication
 -- Enable realtime for: materials, inventory_transactions, notifications
 -- ============================================================
+
+-- ============================================================
+-- MIGRATION: Jobs module additions (run after initial schema)
+-- ============================================================
+alter table public.projects
+  add column if not exists job_number    text,
+  add column if not exists foreman_name  text,
+  add column if not exists notes         text;
+
+-- Optional: index for job_number lookups
+create index if not exists idx_projects_job_number on public.projects(job_number);
+-- ============================================================

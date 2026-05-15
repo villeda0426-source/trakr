@@ -22,12 +22,13 @@ export default function TabsLayout() {
           paddingBottom: 4,
           height: 60,
         },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '500', marginTop: 2 },
+        tabBarLabelStyle: { fontSize: 10, fontWeight: '500', marginTop: 2 },
       }}
     >
       <Tabs.Screen name="index"    options={{ title: 'Dashboard', tabBarIcon: ({ focused }) => <TabIcon emoji="🏠" focused={focused} /> }} />
       <Tabs.Screen name="check-in" options={{ title: 'Check In',  tabBarIcon: ({ focused }) => <TabIcon emoji="➕" focused={focused} /> }} />
       <Tabs.Screen name="scan"     options={{ title: 'Scan',      tabBarIcon: ({ focused }) => <TabIcon emoji="📷" focused={focused} /> }} />
+      <Tabs.Screen name="jobs"     options={{ title: 'Jobs',      tabBarIcon: ({ focused }) => <TabIcon emoji="🏗️" focused={focused} /> }} />
       <Tabs.Screen name="search"   options={{ title: 'Search',    tabBarIcon: ({ focused }) => <TabIcon emoji="🔍" focused={focused} /> }} />
       <Tabs.Screen name="more"     options={{ title: 'More',      tabBarIcon: ({ focused }) => <TabIcon emoji="☰"  focused={focused} /> }} />
     </Tabs>

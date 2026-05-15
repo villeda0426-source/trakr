@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { View, Text, ScrollView, Pressable, Alert, Platform } from 'react-native';
+import { View, Text, ScrollView, Pressable, Alert, Platform, Image } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import QRCode from 'react-native-qrcode-svg';
 import * as Print from 'expo-print';
@@ -10,48 +10,105 @@ import { useMaterials } from '@/hooks/use-materials';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import type { Material } from '@/lib/supabase';
 
-type SizeOption = '2x2' | '3x3';
+const logoSource = require('@/assets/images/nacional-group-logo.png');
+const logoUri = Image.resolveAssetSource(logoSource).uri;
+
+const PREVIEW_SCALE = 7; // px per mm in on-screen preview
+
+function escapeHtml(s: string) {
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+}
 
 export default function PrintQRScreen() {
   const C = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { getMaterial } = useMaterials();
   const [material, setMaterial] = useState<Material | null>(null);
-  const [size, setSize]         = useState<SizeOption>('2x2');
-  const [copies, setCopies]     = useState(1);
   const [printing, setPrinting] = useState(false);
 
   useEffect(() => { getMaterial(id).then(setMaterial); }, [id]);
 
   if (!material) return <LoadingSpinner message="Loading..." />;
 
-  const qrValue = JSON.stringify({ id: material.id, qr_code_id: material.qr_code_id, name: material.name });
-  const qrSize  = size === '2x2' ? 144 : 200;
-  const pxSize  = size === '2x2' ? '2in' : '3in';
+  const qrCodeId = material.qr_code_id ?? '';
+  const qrValue = JSON.stringify({ id: material.id, qr_code_id: qrCodeId, name: material.name });
+  const dateLabel = format(new Date(material.date_added), 'MMM d, yyyy');
 
   async function handlePrint() {
     if (!material) return;
     setPrinting(true);
     try {
-      const stickerHtml = `
-        <div style="width:${pxSize};height:${pxSize};display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;font-family:system-ui,sans-serif;border:1px solid #e2e5ea;border-radius:6px;box-sizing:border-box;background:#fff;">
-          <div style="font-size:7px;font-weight:700;color:#000000;letter-spacing:0.5px;margin-bottom:2px;">NACIONAL GROUP</div>
-          <svg id="qr-${material.id}" width="${size === '2x2' ? '100' : '140'}" height="${size === '2x2' ? '100' : '140'}"></svg>
-          <div style="font-size:8px;font-weight:700;color:#000000;text-align:center;margin-top:3px;line-height:1.2;">${material.name}</div>
-          <div style="font-size:6px;color:#6B7280;font-family:monospace;margin-top:2px;">${material.qr_code_id}</div>
-          <div style="font-size:6px;color:#9CA3AF;margin-top:1px;">${format(new Date(material.date_added), 'MMM d, yyyy')}</div>
-        </div>`;
-      const allStickers = Array(copies).fill(stickerHtml).join('<div style="margin:4px;"></div>');
-      const html = `<!DOCTYPE html><html><head><style>@page{margin:0.25in;}body{margin:0;display:flex;flex-wrap:wrap;gap:8px;}</style>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head>
-        <body>${allStickers}
-        <script>document.querySelectorAll('[id^="qr-"]').forEach(el=>{new QRCode(el,{text:'${qrValue.replace(/'/g,"\\'")}',width:el.getAttribute('width'),height:el.getAttribute('height'),colorDark:'#000000',colorLight:'#ffffff'});});</script>
-        </body></html>`;
+      const html = `<!DOCTYPE html><html><head><meta charset="utf-8" />
+<style>
+  @page { size: 50mm 30mm; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; color: #000; }
+  .sticker {
+    width: 50mm; height: 30mm; box-sizing: border-box; padding: 1mm 1.2mm;
+    display: flex; flex-direction: row; align-items: stretch;
+    background: #fff; page-break-after: always; overflow: hidden;
+  }
+  .qr-wrap { width: 26mm; height: 28mm; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .qr-wrap > div { width: 26mm; height: 26mm; }
+  .qr-wrap canvas, .qr-wrap img { width: 26mm !important; height: 26mm !important; display: block; }
+  .info { flex: 1; min-width: 0; padding-left: 1.2mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .brand { display: flex; align-items: center; height: 4.5mm; }
+  .brand img { height: 4.5mm; max-width: 22mm; width: auto; object-fit: contain; filter: grayscale(100%) contrast(115%); display: block; }
+  .brand-fallback { display: none; font-size: 6pt; font-weight: 700; letter-spacing: 0.2px; line-height: 1; }
+  .name {
+    font-size: 8pt; font-weight: 800; line-height: 1.05;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+    overflow: hidden; word-break: break-word; margin: 0.6mm 0;
+  }
+  .meta { display: flex; flex-direction: column; gap: 0.3mm; min-width: 0; }
+  .meta .id { font-size: 6pt; font-family: ui-monospace, Menlo, Consolas, monospace; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta .date { font-size: 6pt; line-height: 1.1; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head><body>
+  <div class="sticker">
+    <div class="qr-wrap"><div id="qr"></div></div>
+    <div class="info">
+      <div class="brand">
+        <img src="${logoUri}" alt="Nacional Group" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <span class="brand-fallback">NACIONAL GROUP</span>
+      </div>
+      <div class="name">${escapeHtml(material.name)}</div>
+      <div class="meta">
+        <div class="id">${escapeHtml(qrCodeId)}</div>
+        <div class="date">${dateLabel}</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      function draw() {
+        new QRCode(document.getElementById('qr'), {
+          text: ${JSON.stringify(qrValue)},
+          width: 400, height: 400,
+          colorDark: '#000000', colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.L
+        });
+      }
+      if (typeof QRCode !== 'undefined') draw();
+      else window.addEventListener('load', draw);
+    })();
+  </script>
+</body></html>`;
+
       if (Platform.OS === 'web') {
         const win = window.open('', '_blank');
-        if (win) { win.document.write(html); win.document.close(); win.print(); }
+        if (!win) {
+          Alert.alert('Print Blocked', 'Allow pop-ups to open the print dialog.');
+          return;
+        }
+        win.document.write(html);
+        win.document.close();
+        const start = () => { try { win.focus(); win.print(); } catch {} };
+        // Give the CDN script + QR canvas + logo image a moment to render
+        setTimeout(start, 500);
       } else {
-        await Print.printAsync({ html });
+        await Print.printAsync({ html, width: 50 * 2.83465, height: 30 * 2.83465 });
       }
     } catch (err: any) {
       Alert.alert('Print Error', err.message ?? 'Could not open print dialog.');
@@ -60,55 +117,52 @@ export default function PrintQRScreen() {
     }
   }
 
+  // On-screen preview: 50mm × 30mm scaled up so the user can verify layout
+  const W = 50 * PREVIEW_SCALE;
+  const H = 30 * PREVIEW_SCALE;
+  const QR_BOX = 26 * PREVIEW_SCALE;
+
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1 }} contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: C.background }}>
       <View style={{ padding: 16, gap: 20 }}>
-        {/* Preview — always white bg for QR */}
         <View style={{ alignItems: 'center', gap: 8 }}>
-          <Text style={{ fontSize: 14, fontWeight: '600', color: C.textSecondary, marginBottom: 4 }}>Preview</Text>
-          <View style={{ backgroundColor: '#fff', borderRadius: Radius.lg, padding: 16, alignItems: 'center', gap: 6,
-            borderWidth: 1, borderColor: C.border, width: qrSize + 60 }}>
-            <Text style={{ fontSize: 8, fontWeight: '700', color: '#000000', letterSpacing: 0.5 }}>NACIONAL GROUP</Text>
-            <QRCode value={qrValue} size={qrSize} color="#000000" backgroundColor="#ffffff" />
-            <Text style={{ fontSize: 11, fontWeight: '700', color: '#000000', textAlign: 'center' }} numberOfLines={2}>
-              {material.name}
-            </Text>
-            <Text style={{ fontSize: 9, color: '#9CA3AF', fontFamily: 'monospace' }}>{material.qr_code_id}</Text>
-            <Text style={{ fontSize: 9, color: '#9CA3AF' }}>{format(new Date(material.date_added), 'MMM d, yyyy')}</Text>
-          </View>
-        </View>
-
-        {/* Size */}
-        <View style={{ gap: 8 }}>
-          <Text style={{ fontSize: 14, fontWeight: '600', color: C.textPrimary }}>Sticker Size</Text>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            {(['2x2', '3x3'] as SizeOption[]).map((s) => (
-              <Pressable key={s} onPress={() => setSize(s)}
-                style={{ flex: 1, paddingVertical: 12, borderRadius: Radius.md, alignItems: 'center',
-                  backgroundColor: size === s ? C.navy : C.surface,
-                  borderWidth: size === s ? 0 : 1, borderColor: C.border }}>
-                <Text style={{ fontSize: 16, fontWeight: '700', color: size === s ? '#fff' : C.textPrimary }}>{s}"</Text>
-                <Text style={{ fontSize: 11, color: size === s ? '#ffffff80' : C.textMuted }}>
-                  {s === '2x2' ? 'Standard' : 'Large'}
+          <Text style={{ fontSize: 14, fontWeight: '600', color: C.textSecondary, marginBottom: 4 }}>
+            Preview · 50mm × 30mm
+          </Text>
+          <View style={{
+            backgroundColor: '#fff', borderRadius: Radius.sm,
+            width: W, height: H,
+            paddingVertical: 1 * PREVIEW_SCALE, paddingHorizontal: 1.2 * PREVIEW_SCALE,
+            flexDirection: 'row',
+            borderWidth: 1, borderColor: C.border,
+          }}>
+            <View style={{ width: QR_BOX, alignItems: 'center', justifyContent: 'center' }}>
+              <QRCode value={qrValue} size={QR_BOX} color="#000000" backgroundColor="#ffffff" ecl="L" />
+            </View>
+            <View style={{ flex: 1, paddingLeft: 1.2 * PREVIEW_SCALE, justifyContent: 'space-between' }}>
+              <Image
+                source={logoSource}
+                style={{ height: 4.5 * PREVIEW_SCALE, width: 22 * PREVIEW_SCALE, resizeMode: 'contain', alignSelf: 'flex-start' }}
+              />
+              <Text
+                style={{ fontSize: 14, fontWeight: '800', color: '#000', lineHeight: 15 }}
+                numberOfLines={3}
+              >
+                {material.name}
+              </Text>
+              <View>
+                <Text style={{ fontSize: 11, fontFamily: 'monospace', color: '#000' }} numberOfLines={1}>
+                  {qrCodeId}
                 </Text>
-              </Pressable>
-            ))}
+                <Text style={{ fontSize: 11, color: '#000' }}>{dateLabel}</Text>
+              </View>
+            </View>
           </View>
-        </View>
-
-        {/* Copies */}
-        <View style={{ gap: 8 }}>
-          <Text style={{ fontSize: 14, fontWeight: '600', color: C.textPrimary }}>Number of Copies</Text>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            {[1, 2, 5, 10].map((n) => (
-              <Pressable key={n} onPress={() => setCopies(n)}
-                style={{ flex: 1, paddingVertical: 12, borderRadius: Radius.md, alignItems: 'center',
-                  backgroundColor: copies === n ? C.orange : C.surface }}>
-                <Text style={{ fontSize: 16, fontWeight: '700', color: copies === n ? C.background : C.textPrimary }}>{n}</Text>
-              </Pressable>
-            ))}
-          </View>
+          <Text style={{ fontSize: 11, color: C.textMuted, textAlign: 'center', maxWidth: 280 }}>
+            Sized for thermal label printers. In the print dialog, choose
+            “Actual size” / 100% scale and a 50×30mm page.
+          </Text>
         </View>
 
         <Pressable onPress={handlePrint} disabled={printing}
@@ -119,13 +173,9 @@ export default function PrintQRScreen() {
           })}>
           <Text style={{ fontSize: 20 }}>🖨️</Text>
           <Text style={{ fontSize: 17, fontWeight: '700', color: '#fff' }}>
-            {printing ? 'Opening Print Dialog...' : `Print ${copies} ${copies === 1 ? 'Copy' : 'Copies'}`}
+            {printing ? 'Opening Print Dialog...' : 'Print Sticker'}
           </Text>
         </Pressable>
-
-        <Text style={{ textAlign: 'center', fontSize: 12, color: C.textMuted, paddingBottom: 16 }}>
-          Works with standard label sheets. Sized for {size}" stickers.
-        </Text>
       </View>
     </ScrollView>
   );

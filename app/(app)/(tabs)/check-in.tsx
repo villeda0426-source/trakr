@@ -229,7 +229,10 @@ export default function CheckInScreen() {
   // ── Manual entry (new material) ────────────────────────────────────────────
   const projectOptions = [
     { label: 'None', value: '' },
-    ...activeProjects.map((p) => ({ label: p.project_name, value: p.id })),
+    ...activeProjects.map((p) => ({
+      label: p.job_number ? `[${p.job_number}] ${p.project_name}` : p.project_name,
+      value: p.id,
+    })),
   ];
 
   return (

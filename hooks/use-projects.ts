@@ -50,7 +50,37 @@ export function useProjects() {
     );
   }
 
+  // Returns net checked-out quantity per project (CHECK_OUT minus RETURN)
+  async function getProjectStats(): Promise<Record<string, number>> {
+    const { data } = await supabase
+      .from('inventory_transactions')
+      .select('project_id, action, quantity')
+      .in('action', ['CHECK_OUT', 'RETURN'])
+      .not('project_id', 'is', null);
+
+    if (!data) return {};
+
+    const counts: Record<string, number> = {};
+    data.forEach((tx) => {
+      if (!tx.project_id) return;
+      if (tx.action === 'CHECK_OUT') counts[tx.project_id] = (counts[tx.project_id] ?? 0) + tx.quantity;
+      if (tx.action === 'RETURN')    counts[tx.project_id] = (counts[tx.project_id] ?? 0) - tx.quantity;
+    });
+
+    Object.keys(counts).forEach((k) => { counts[k] = Math.max(0, counts[k]); });
+    return counts;
+  }
+
   const activeProjects = projects.filter((p) => p.status === 'active');
 
-  return { projects, activeProjects, loading, getProject, createProject, updateProject, refresh: fetchProjects };
+  return {
+    projects,
+    activeProjects,
+    loading,
+    getProject,
+    createProject,
+    updateProject,
+    getProjectStats,
+    refresh: fetchProjects,
+  };
 }

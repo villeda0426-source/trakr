@@ -20,7 +20,7 @@ export default function ScanScreen() {
   const C = useTheme();
   const router = useRouter();
   const { getMaterial, updateQuantity } = useMaterials();
-  const { logTransaction }  = useTransactions();
+  const { logTransaction, getLastCheckout } = useTransactions();
   const { activeProjects }  = useProjects();
 
   const [scanning, setScanning]     = useState(true);
@@ -31,14 +31,24 @@ export default function ScanScreen() {
   const [returnCondition, setReturnCondition] = useState('good');
   const [notes, setNotes]           = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [lastCheckoutJob, setLastCheckoutJob] = useState<{ project_name: string; job_number: string | null } | null>(null);
 
   async function handleScan(data: string) {
     setScanning(false);
     try {
       const parsed = JSON.parse(data);
       const mat = await getMaterial(parsed.id);
-      if (mat) setMaterial(mat);
-      else Alert.alert('Not Found', 'Could not find this material in the system.');
+      if (mat) {
+        setMaterial(mat);
+        if (mat.checked_out_quantity > 0) {
+          const lastTx = await getLastCheckout(mat.id);
+          setLastCheckoutJob(lastTx?.project ?? null);
+        } else {
+          setLastCheckoutJob(null);
+        }
+      } else {
+        Alert.alert('Not Found', 'Could not find this material in the system.');
+      }
     } catch {
       Alert.alert('Invalid QR', 'This QR code is not recognized.');
     }
@@ -62,7 +72,7 @@ export default function ScanScreen() {
       Alert.alert(
         actionMode === 'CHECK_OUT' ? 'Checked Out! ✅' : 'Returned! ✅',
         `${qty} ${material.unit} of "${material.name}" ${actionMode === 'CHECK_OUT' ? 'checked out' : 'returned'} successfully.`,
-        [{ text: 'Done', onPress: () => { setMaterial(null); setScanning(true); setQuantity('1'); setNotes(''); setProjectId(''); } }]
+        [{ text: 'Done', onPress: () => { setMaterial(null); setScanning(true); setQuantity('1'); setNotes(''); setProjectId(''); setLastCheckoutJob(null); } }]
       );
     } catch (err: any) {
       Alert.alert('Error', err.message ?? 'Action failed. Please try again.');
@@ -88,7 +98,10 @@ export default function ScanScreen() {
   const isLowStock = material.available_quantity <= material.low_stock_threshold;
   const projectOptions = [
     { label: 'No Project', value: '' },
-    ...activeProjects.map((p) => ({ label: p.project_name, value: p.id })),
+    ...activeProjects.map((p) => ({
+      label: p.job_number ? `[${p.job_number}] ${p.project_name}` : p.project_name,
+      value: p.id,
+    })),
   ];
 
   return (
@@ -142,6 +155,26 @@ export default function ScanScreen() {
             </Pressable>
           ))}
         </View>
+
+        {actionMode === 'RETURN' && lastCheckoutJob && (
+          <View style={{
+            backgroundColor: C.surface, borderRadius: Radius.md,
+            borderWidth: 1, borderColor: C.border, padding: 12,
+            flexDirection: 'row', alignItems: 'center', gap: 10,
+          }}>
+            <Text style={{ fontSize: 18 }}>🏗️</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 11, fontWeight: '700', color: C.textMuted, letterSpacing: 0.5 }}>
+                LAST CHECKED OUT TO
+              </Text>
+              <Text style={{ fontSize: 14, fontWeight: '600', color: C.textPrimary, marginTop: 2 }}>
+                {lastCheckoutJob.job_number
+                  ? `[${lastCheckoutJob.job_number}] ${lastCheckoutJob.project_name}`
+                  : lastCheckoutJob.project_name}
+              </Text>
+            </View>
+          </View>
+        )}
 
         <Card>
           <View style={{ gap: 14 }}>

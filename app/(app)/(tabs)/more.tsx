@@ -140,7 +140,7 @@ export default function MoreScreen() {
           <Text style={{ fontSize: 12, fontWeight: '700', color: C.textMuted, marginBottom: 4, paddingLeft: 4 }}>INVENTORY</Text>
           <View style={{ borderRadius: Radius.lg, overflow: 'hidden', boxShadow: Shadow.sm }}>
             <MenuItem icon="📋" label="Inventory Log"  subtitle="View all transactions"   onPress={() => router.push('/(app)/inventory-log')} />
-            <MenuItem icon="🏗️" label="Projects"       subtitle="Manage job sites"        onPress={() => router.push('/(app)/project/index')} />
+            <MenuItem icon="🏗️" label="Jobs"            subtitle="Manage job sites"        onPress={() => router.push('/(app)/(tabs)/jobs')} />
           </View>
         </View>
 
