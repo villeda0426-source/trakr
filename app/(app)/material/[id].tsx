@@ -11,6 +11,8 @@ import { useTransactions } from '@/hooks/use-transactions';
 import { useAuthStore } from '@/stores/auth-store';
 import { QRDisplay } from '@/components/qr-display';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { TransactionRow } from '@/components/transaction-row';
 import { Card } from '@/components/ui/card';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
@@ -23,19 +25,23 @@ export default function MaterialDetailScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const isAdmin = useAuthStore((s) => s.isAdmin);
-  const { getMaterial, softDeleteMaterial } = useMaterials();
+  const { getMaterial, updateMaterial, softDeleteMaterial } = useMaterials();
   const { getMaterialTransactions }         = useTransactions();
 
   const [material, setMaterial]         = useState<Material | null>(null);
   const [transactions, setTransactions] = useState<TransactionWithDetails[]>([]);
   const [loading, setLoading]           = useState(true);
+  const [trackerId, setTrackerId]       = useState('');
+  const [savingTracker, setSavingTracker] = useState(false);
 
   useEffect(() => { load(); }, [id]);
 
   async function load() {
     setLoading(true);
     const [mat, txns] = await Promise.all([getMaterial(id), getMaterialTransactions(id)]);
-    setMaterial(mat); setTransactions(txns); setLoading(false);
+    setMaterial(mat);
+    setTrackerId(mat?.trak4_device_id ?? '');
+    setTransactions(txns); setLoading(false);
   }
 
   function handleDelete() {
@@ -47,6 +53,24 @@ export default function MaterialDetailScreen() {
     );
   }
 
+  async function handleSaveTracker() {
+    if (!material) return;
+    setSavingTracker(true);
+    try {
+      const nextTrackerId = trackerId.trim() || null;
+      await updateMaterial(material.id, {
+        tracking_type: 'GPS_TRACKER',
+        trak4_device_id: nextTrackerId,
+      });
+      setMaterial({ ...material, tracking_type: 'GPS_TRACKER', trak4_device_id: nextTrackerId });
+      Alert.alert('GPS Tracker Linked', nextTrackerId ? 'The Trak-4 device ID was saved.' : 'The tracker link was cleared.');
+    } catch (err: any) {
+      Alert.alert('Error', err.message ?? 'Could not save the tracker ID.');
+    } finally {
+      setSavingTracker(false);
+    }
+  }
+
   if (loading) return <LoadingSpinner message="Loading material..." />;
   if (!material) return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.background }}>
@@ -55,6 +79,9 @@ export default function MaterialDetailScreen() {
   );
 
   const isLowStock = material.available_quantity <= material.low_stock_threshold;
+  const hasGpsTracker = material.tracking_type === 'GPS_TRACKER';
+  const lastSeenAt = material.last_seen_at ? new Date(material.last_seen_at) : null;
+  const isGpsStale = hasGpsTracker && (!lastSeenAt || Date.now() - lastSeenAt.getTime() > 24 * 60 * 60 * 1000);
 
   // Active checkouts — most recent CHECK_OUT transactions
   const activeCheckouts = transactions.filter((t) => t.action === 'CHECK_OUT').slice(0, 5);
@@ -75,10 +102,16 @@ export default function MaterialDetailScreen() {
         </View>
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
           <Badge variant={material.material_type.toLowerCase()} />
+          {hasGpsTracker && <Badge variant={isGpsStale ? 'gps_stale' : 'gps_active'} />}
           <Badge variant={material.category.toLowerCase().replace(/ /g, '_')} label={material.category} />
           {material.condition && <Badge variant={material.condition} />}
         </View>
         {material.location && <Text style={{ color: '#ffffff80', fontSize: 13 }}>📍 {material.location}</Text>}
+        {hasGpsTracker && material.last_seen_lat !== null && material.last_seen_lng !== null && (
+          <Text style={{ color: isGpsStale ? '#ffffff70' : '#ffffff90', fontSize: 13 }}>
+            {isGpsStale ? '○' : '●'} GPS {material.last_seen_lat.toFixed(5)}, {material.last_seen_lng.toFixed(5)}
+          </Text>
+        )}
         {material.qr_code_id && <Text style={{ color: '#ffffff50', fontSize: 12, fontFamily: 'monospace' }}>{material.qr_code_id}</Text>}
       </View>
 
@@ -166,6 +199,52 @@ export default function MaterialDetailScreen() {
           <Text style={{ fontSize: 14, fontWeight: '600', color: C.textSecondary, marginBottom: 12 }}>QR Code</Text>
           <QRDisplay material={material} size={140} />
         </Card>
+
+        {/* GPS tracker */}
+        {hasGpsTracker && (
+          <Card>
+            <Text style={{ fontSize: 14, fontWeight: '600', color: C.textSecondary, marginBottom: 10 }}>GPS Tracker</Text>
+            <View style={{ gap: 10 }}>
+              <View style={{
+                borderWidth: 1,
+                borderColor: isGpsStale ? C.textMuted : C.success,
+                borderRadius: Radius.md,
+                padding: 12,
+                gap: 4,
+                backgroundColor: C.background,
+              }}>
+                <Text style={{ fontSize: 13, fontWeight: '700', color: isGpsStale ? C.textMuted : C.success }}>
+                  {isGpsStale ? 'Stale / Offline' : 'Reporting'}
+                </Text>
+                <Text style={{ fontSize: 12, color: C.textMuted }}>
+                  {lastSeenAt ? `Last seen ${format(lastSeenAt, 'MMM d, yyyy h:mm a')}` : 'No location report received yet'}
+                </Text>
+                {material.last_seen_lat !== null && material.last_seen_lng !== null && (
+                  <Text selectable style={{ fontSize: 12, color: C.textPrimary, fontFamily: 'monospace' }}>
+                    {material.last_seen_lat.toFixed(6)}, {material.last_seen_lng.toFixed(6)}
+                  </Text>
+                )}
+              </View>
+              {isAdmin && (
+                <View style={{ gap: 10 }}>
+                  <Input
+                    label="Trak-4 Device Serial"
+                    value={trackerId}
+                    onChangeText={setTrackerId}
+                    placeholder="Enter device serial number"
+                    autoCapitalize="characters"
+                  />
+                  <Button
+                    label="Link GPS Tracker"
+                    onPress={handleSaveTracker}
+                    loading={savingTracker}
+                    fullWidth
+                  />
+                </View>
+              )}
+            </View>
+          </Card>
+        )}
 
         {/* Details */}
         <Card>

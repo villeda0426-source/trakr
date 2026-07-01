@@ -1,0 +1,4 @@
+project_id = ""
+
+[functions.sync-trak4-locations]
+verify_jwt = false

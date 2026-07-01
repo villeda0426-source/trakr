@@ -22,6 +22,7 @@ const schema = z.object({
   name:                z.string().min(1, 'Material name is required'),
   category:            z.string().min(1, 'Category is required'),
   material_type:       z.enum(['DURABLE', 'CONSUMABLE']),
+  tracking_type:       z.enum(['NONE', 'GPS_TRACKER']),
   unit:                z.string().min(1, 'Unit is required'),
   quantity:            z.coerce.number().positive('Quantity must be greater than 0'),
   location:            z.string().optional(),
@@ -53,7 +54,7 @@ export default function CheckInScreen() {
 
   const { control, handleSubmit, formState: { errors }, setValue, reset } = useForm<FormData>({
     resolver: zodResolver(schema) as any,
-    defaultValues: { material_type: 'DURABLE', quantity: 1, low_stock_threshold: 5, condition: 'new' },
+    defaultValues: { material_type: 'DURABLE', tracking_type: 'NONE', quantity: 1, low_stock_threshold: 5, condition: 'new' },
   });
 
   const nameValue = useWatch({ control, name: 'name' }) ?? '';
@@ -128,7 +129,8 @@ export default function CheckInScreen() {
       const qrCodeId = `MAT-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
       const material = await createMaterial({
         name: data.name, category: data.category, description: data.description ?? null,
-        unit: data.unit, material_type: data.material_type,
+        unit: data.unit, material_type: data.material_type, tracking_type: data.tracking_type,
+        trak4_device_id: null, last_seen_lat: null, last_seen_lng: null, last_seen_at: null,
         total_quantity: data.quantity, available_quantity: data.quantity, checked_out_quantity: 0,
         low_stock_threshold: data.low_stock_threshold, location: data.location ?? null,
         condition: data.condition as Material['condition'], qr_code_url: null,
@@ -323,35 +325,40 @@ export default function CheckInScreen() {
               options={[{ label: '🔧 Durable', value: 'DURABLE' }, { label: '📦 Consumable', value: 'CONSUMABLE' }]}
               onSelect={onChange} />
           )} />
+          <Controller control={control} name="tracking_type" render={({ field: { onChange, value } }) => (
+            <Toggle label="4. Tracking Type *" value={value}
+              options={[{ label: 'None', value: 'NONE' }, { label: 'GPS Tracker', value: 'GPS_TRACKER' }]}
+              onSelect={onChange} />
+          )} />
           <Controller control={control} name="unit" render={({ field: { onChange, value } }) => (
-            <Select label="4. Unit Type *" value={value} options={UnitList} onSelect={onChange}
+            <Select label="5. Unit Type *" value={value} options={UnitList} onSelect={onChange}
               placeholder="Select unit..." error={errors.unit?.message} />
           )} />
           <Controller control={control} name="quantity" render={({ field: { onChange, value } }) => (
-            <Input label="5. Quantity Being Added *" value={String(value)} onChangeText={onChange}
+            <Input label="6. Quantity Being Added *" value={String(value)} onChangeText={onChange}
               placeholder="0" keyboardType="numeric" error={errors.quantity?.message} />
           )} />
           <Controller control={control} name="location" render={({ field: { onChange, value } }) => (
-            <Input label="6. Storage Location" value={value} onChangeText={onChange}
+            <Input label="7. Storage Location" value={value} onChangeText={onChange}
               placeholder="e.g. Warehouse A, Truck 3, Job Site" />
           )} />
           <Controller control={control} name="condition" render={({ field: { onChange, value } }) => (
-            <Select label="7. Condition *" value={value} options={ConditionList} onSelect={onChange}
+            <Select label="8. Condition *" value={value} options={ConditionList} onSelect={onChange}
               placeholder="Select condition..." error={errors.condition?.message} />
           )} />
           <Controller control={control} name="low_stock_threshold" render={({ field: { onChange, value } }) => (
-            <Input label="8. Low Stock Alert Threshold" value={String(value)} onChangeText={onChange}
+            <Input label="9. Low Stock Alert Threshold" value={String(value)} onChangeText={onChange}
               placeholder="5" keyboardType="numeric"
               hint="Alert when available quantity falls below this number" />
           )} />
           <Controller control={control} name="notes" render={({ field: { onChange, value } }) => (
-            <Input label="9. Notes (optional)" value={value} onChangeText={onChange}
+            <Input label="10. Notes (optional)" value={value} onChangeText={onChange}
               placeholder="Any relevant notes..." multiline numberOfLines={3}
               style={{ minHeight: 80, textAlignVertical: 'top' }} />
           )} />
           {activeProjects.length > 0 && (
             <Controller control={control} name="project_id" render={({ field: { onChange, value } }) => (
-              <Select label="10. Assign to Project (optional)" value={value ?? ''} options={projectOptions}
+              <Select label="11. Assign to Project (optional)" value={value ?? ''} options={projectOptions}
                 onSelect={onChange} placeholder="No project selected" />
             )} />
           )}

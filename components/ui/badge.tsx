@@ -7,7 +7,7 @@ type BadgeVariant =
   | ActionType
   | 'durable' | 'consumable'
   | 'active' | 'completed' | 'on_hold'
-  | 'low_stock'
+  | 'low_stock' | 'gps_active' | 'gps_stale'
   | 'new' | 'good' | 'fair' | 'needs_repair';
 
 // Static colored-pill map — neutral black/white palette, status colors kept
@@ -22,6 +22,8 @@ const staticBadgeMap: Record<string, { bg: string; text: string; label: string }
   active:      { bg: '#DCFCE7', text: '#16A34A', label: 'Active'      },
   completed:   { bg: '#F3F4F6', text: '#4B5563', label: 'Completed'   },
   on_hold:     { bg: '#F5F5F5', text: '#555555', label: 'On Hold'     },
+  gps_active:  { bg: '#DCFCE7', text: '#16A34A', label: 'GPS Active'  },
+  gps_stale:   { bg: '#F3F4F6', text: '#6B7280', label: 'GPS Stale'   },
   new:         { bg: '#DCFCE7', text: '#16A34A', label: 'New'         },
   good:        { bg: '#F5F5F5', text: '#333333', label: 'Good'        },
   fair:        { bg: '#F5F5F5', text: '#555555', label: 'Fair'        },

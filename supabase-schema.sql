@@ -36,6 +36,11 @@ create table public.materials (
   description text,
   unit text not null default 'each',
   material_type text not null check (material_type in ('DURABLE', 'CONSUMABLE')),
+  tracking_type text not null default 'NONE' check (tracking_type in ('NONE', 'GPS_TRACKER')),
+  trak4_device_id text,
+  last_seen_lat double precision,
+  last_seen_lng double precision,
+  last_seen_at timestamptz,
   total_quantity numeric not null default 0,
   available_quantity numeric not null default 0,
   checked_out_quantity numeric not null default 0,
@@ -107,6 +112,8 @@ create index on public.inventory_transactions(timestamp desc);
 create index on public.materials(name);
 create index on public.materials(category);
 create index on public.materials(is_deleted);
+create index on public.materials(tracking_type);
+create index on public.materials(trak4_device_id);
 create index on public.notifications(user_id, is_read);
 
 -- ATOMIC QUANTITY UPDATE (prevents race conditions)
@@ -235,6 +242,15 @@ alter table public.projects
   add column if not exists foreman_name  text,
   add column if not exists notes         text;
 
+alter table public.materials
+  add column if not exists tracking_type text not null default 'NONE' check (tracking_type in ('NONE', 'GPS_TRACKER')),
+  add column if not exists trak4_device_id text,
+  add column if not exists last_seen_lat double precision,
+  add column if not exists last_seen_lng double precision,
+  add column if not exists last_seen_at timestamptz;
+
 -- Optional: index for job_number lookups
 create index if not exists idx_projects_job_number on public.projects(job_number);
+create index if not exists idx_materials_tracking_type on public.materials(tracking_type);
+create index if not exists idx_materials_trak4_device_id on public.materials(trak4_device_id);
 -- ============================================================

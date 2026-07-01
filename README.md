@@ -28,11 +28,13 @@ Runtime configuration lives in `.env.local`.
 
 ```bash
 EXPO_PUBLIC_SUPABASE_URL=your-supabase-url
-EXPO_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
 TRAK4_API_KEY=your-trak4-api-key
 ```
 
-Do not commit real API keys or service-role credentials. Supabase schema setup is documented in `supabase-schema.sql`.
+Do not commit real API keys, Supabase secret keys, or service-role credentials. Supabase schema setup is documented in `supabase-schema.sql`.
+
+The GPS polling Edge Function lives in `supabase/functions/sync-trak4-locations`. It should run every 5-15 minutes after the Supabase project is connected.
 
 ## Product Notes
 

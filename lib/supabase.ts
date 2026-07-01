@@ -3,7 +3,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
-const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
+const supabasePublishableKey =
+  process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ??
+  '';
 
 // Use localStorage on web for SSR safety, AsyncStorage on native
 const storage = Platform.OS === 'web'
@@ -22,7 +25,7 @@ const storage = Platform.OS === 'web'
     }
   : AsyncStorage;
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
   auth: {
     storage,
     autoRefreshToken: true,
@@ -80,6 +83,11 @@ export type Material = {
   description: string | null;
   unit: string;
   material_type: 'DURABLE' | 'CONSUMABLE';
+  tracking_type: 'NONE' | 'GPS_TRACKER';
+  trak4_device_id: string | null;
+  last_seen_lat: number | null;
+  last_seen_lng: number | null;
+  last_seen_at: string | null;
   total_quantity: number;
   available_quantity: number;
   checked_out_quantity: number;

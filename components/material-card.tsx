@@ -14,6 +14,9 @@ export function MaterialCard({ material, onPress }: MaterialCardProps) {
   const C = useTheme();
   const router = useRouter();
   const isLowStock = material.available_quantity <= material.low_stock_threshold;
+  const hasGpsTracker = material.tracking_type === 'GPS_TRACKER';
+  const lastSeenAt = material.last_seen_at ? new Date(material.last_seen_at) : null;
+  const isGpsStale = hasGpsTracker && (!lastSeenAt || Date.now() - lastSeenAt.getTime() > 24 * 60 * 60 * 1000);
 
   const handlePress = () => {
     if (onPress) onPress();
@@ -58,6 +61,19 @@ export function MaterialCard({ material, onPress }: MaterialCardProps) {
         </View>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
           <Badge variant={material.material_type.toLowerCase()} size="sm" />
+          {hasGpsTracker && (
+            <View style={{
+              borderWidth: 1,
+              borderColor: isGpsStale ? C.textMuted : C.success,
+              borderRadius: Radius.full,
+              paddingHorizontal: 6,
+              paddingVertical: 2,
+            }}>
+              <Text style={{ fontSize: 11, fontWeight: '600', color: isGpsStale ? C.textMuted : C.success }}>
+                {isGpsStale ? '○ GPS' : '● GPS'}
+              </Text>
+            </View>
+          )}
           {material.location && (
             <Text style={{ fontSize: 12, color: C.textMuted }}>📍 {material.location}</Text>
           )}
