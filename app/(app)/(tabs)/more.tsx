@@ -171,7 +171,7 @@ export default function MoreScreen() {
         </View>
 
         <Text style={{ textAlign: 'center', fontSize: 12, color: C.textMuted, paddingBottom: 8 }}>
-          Inventory Log — powered by Nacional Group
+          Trakr
         </Text>
       </View>
     </ScrollView>

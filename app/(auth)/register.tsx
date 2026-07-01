@@ -45,7 +45,7 @@ export default function RegisterScreen() {
           Request Submitted!
         </Text>
         <Text style={{ fontSize: 15, color: C.textMuted, textAlign: 'center', lineHeight: 22 }}>
-          Your account is pending admin approval. You'll be able to sign in once an administrator activates your account.
+          {"Your account is pending admin approval. You'll be able to sign in once an administrator activates your account."}
         </Text>
         <Link href="/(auth)/login" asChild>
           <Pressable style={({ pressed }) => ({

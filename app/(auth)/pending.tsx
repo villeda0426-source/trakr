@@ -15,7 +15,7 @@ export default function PendingScreen() {
         Account Pending Approval
       </Text>
       <Text style={{ fontSize: 15, color: C.textMuted, textAlign: 'center', lineHeight: 22 }}>
-        Hi {profile?.full_name ?? 'there'}! Your account is waiting for admin activation. You'll receive access shortly.
+        Hi {profile?.full_name ?? 'there'}! {"Your account is waiting for admin activation. You'll receive access shortly."}
       </Text>
       <Pressable
         onPress={signOut}

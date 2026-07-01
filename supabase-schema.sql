@@ -1,5 +1,5 @@
 -- ============================================================
--- Inventory Log — Nacional Group
+-- Trakr
 -- Run this entire file in your Supabase SQL Editor
 -- ============================================================
 

@@ -40,10 +40,10 @@ export default function LoginScreen() {
             <Text style={{ fontSize: 36 }}>📦</Text>
           </View>
           <Text style={{ fontSize: 28, fontWeight: '800', color: '#fff', letterSpacing: -0.5 }}>
-            Inventory Log
+            Trakr
           </Text>
           <Text style={{ fontSize: 13, color: '#ffffff80', fontWeight: '500' }}>
-            Powered by Nacional Group
+            Construction tool and material tracking
           </Text>
         </View>
 
@@ -78,7 +78,7 @@ export default function LoginScreen() {
           <Button label="Sign In" onPress={handleLogin} loading={loading} fullWidth size="lg" />
 
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-            <Text style={{ fontSize: 14, color: C.textMuted }}>Don't have an account?</Text>
+            <Text style={{ fontSize: 14, color: C.textMuted }}>{"Don't have an account?"}</Text>
             <Link href="/(auth)/register" asChild>
               <Pressable>
                 <Text style={{ fontSize: 14, color: C.orange, fontWeight: '600' }}>Request Access</Text>

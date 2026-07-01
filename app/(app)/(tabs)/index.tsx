@@ -48,8 +48,8 @@ export default function DashboardScreen() {
       <View style={{ backgroundColor: C.navy, paddingTop: 56, paddingBottom: 24, paddingHorizontal: 20 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View>
-            <Text style={{ fontSize: 13, color: C.orange, fontWeight: '600' }}>NACIONAL GROUP</Text>
-            <Text style={{ fontSize: 24, fontWeight: '800', color: '#fff', marginTop: 2 }}>Inventory Log</Text>
+            <Text style={{ fontSize: 13, color: C.orange, fontWeight: '600' }}>TRAKR</Text>
+            <Text style={{ fontSize: 24, fontWeight: '800', color: '#fff', marginTop: 2 }}>Tool & Material Tracking</Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <NotificationBell />

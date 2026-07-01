@@ -184,7 +184,7 @@ export default function JobsScreen() {
               {searchQuery || filterStatus !== 'all' ? 'No jobs match your search' : 'No jobs yet'}
             </Text>
             <Text style={{ fontSize: 13, color: C.textMuted, textAlign: 'center', paddingHorizontal: 32 }}>
-              Tap "＋ New Job" to get started
+              {'Tap "＋ New Job" to get started'}
             </Text>
           </View>
         }

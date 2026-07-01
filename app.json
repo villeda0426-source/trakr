@@ -1,19 +1,19 @@
 {
   "expo": {
-    "name": "Inventory Log",
-    "slug": "inventory-log",
+    "name": "Trakr",
+    "slug": "trakr",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "inventorylog",
+    "scheme": "trakr",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.nacionalgroup.inventorylog"
+      "bundleIdentifier": "com.trakr.app"
     },
     "android": {
-      "package": "com.nacionalgroup.inventorylog",
+      "package": "com.trakr.app",
       "adaptiveIcon": {
         "backgroundColor": "#0A1628",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -25,9 +25,9 @@
     "web": {
       "output": "single",
       "favicon": "./assets/images/favicon.png",
-      "name": "Inventory Log",
-      "shortName": "InvLog",
-      "description": "Nacional Group Material Inventory Management",
+      "name": "Trakr",
+      "shortName": "Trakr",
+      "description": "Construction tool and material tracking",
       "themeColor": "#0A1628",
       "backgroundColor": "#0A1628",
       "display": "standalone"
@@ -46,7 +46,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow Inventory Log to access your camera to scan QR codes on materials."
+          "cameraPermission": "Allow Trakr to access your camera to scan QR codes on tools and materials."
         }
       ]
     ],

@@ -38,7 +38,7 @@ export default function ForgotPasswordScreen() {
             </Pressable>
           </Link>
           <Text style={{ fontSize: 26, fontWeight: '800', color: '#fff' }}>Reset Password</Text>
-          <Text style={{ fontSize: 14, color: '#ffffff80', marginTop: 4 }}>We'll send a reset link to your email</Text>
+          <Text style={{ fontSize: 14, color: '#ffffff80', marginTop: 4 }}>{"We'll send a reset link to your email"}</Text>
         </View>
 
         <View style={{ flex: 1, backgroundColor: C.background, padding: 24, gap: 16 }}>
